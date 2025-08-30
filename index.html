@@ -1,0 +1,94 @@
+
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="theme-color" content="#B71C1C"/><link rel="manifest" href="manifest.webmanifest"/>
+<title>إدارة الأدوية المخدرة – Supabase</title><link rel="stylesheet" href="styles.css"/></head>
+<body>
+<header><h1>إدارة الأدوية المخدرة – Supabase</h1>
+<div class="nav">
+<button class="active" data-tab="dashboard">لوحة التحكم</button>
+<button data-tab="issue">صرف للمراكز</button>
+<button data-tab="receive">استلام من الرياض</button>
+<button data-tab="returns">إرجاع من مركز</button>
+<button data-tab="reports">التقارير</button>
+<button data-tab="settings">إعدادات</button>
+</div></header>
+<main class="container">
+<section id="tab-dashboard" class="tab card">
+  <h2>لوحة التحكم</h2>
+  <div class="kpis" id="kpi-cards"></div>
+  <div class="grid grid-2" style="margin-top:12px">
+    <div class="card">
+      <h2>رصيد المستودع (حسب الصنف)</h2>
+      <table class="table" id="warehouse-table"><thead><tr><th>الصنف</th><th>الرصيد</th><th>رجيع فارغ</th><th>رجيع منتهي</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h2>أرصدة المراكز الحالية</h2>
+      <table class="table" id="centers-table"><thead><tr><th>المركز</th><th>الصنف</th><th>الرصيد</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+<section id="tab-issue" class="tab card" hidden>
+  <h2>صرف للمراكز</h2>
+  <label>المركز</label><select id="issue-center"></select>
+  <label>الصنف</label><select id="issue-item"></select>
+  <label>الكمية</label><input id="issue-qty" type="number" min="1" step="1"/>
+  <label>التاريخ</label><input id="issue-date" type="date"/>
+  <div class="row"><button class="btn btn-primary" id="btn-issue">تنفيذ الصرف</button><button class="btn btn-outline" id="btn-issue-clear">مسح</button></div>
+  <div id="issue-msg"></div>
+</section>
+<section id="tab-receive" class="tab card" hidden>
+  <h2>استلام من الرياض</h2>
+  <label>الصنف</label><select id="receive-item"></select>
+  <label>الكمية</label><input id="receive-qty" type="number" min="1" step="1"/>
+  <label>التاريخ</label><input id="receive-date" type="date"/>
+  <div class="row"><button class="btn btn-primary" id="btn-receive">تسجيل الاستلام</button><button class="btn btn-outline" id="btn-receive-clear">مسح</button></div>
+  <div id="receive-msg"></div>
+</section>
+<section id="tab-returns" class="tab card" hidden>
+  <h2>إرجاع من مركز</h2>
+  <label>المركز</label><select id="return-center"></select>
+  <label>الصنف</label><select id="return-item"></select>
+  <label>الكمية</label><input id="return-qty" type="number" min="1" step="1"/>
+  <label>الحالة</label><select id="return-status"><option value="empty">فارغ</option><option value="expired">منتهي الصلاحية</option></select>
+  <label>التاريخ</label><input id="return-date" type="date"/>
+  <div class="row"><button class="btn btn-primary" id="btn-return">تسجيل الإرجاع</button><button class="btn btn-outline" id="btn-return-clear">مسح</button></div>
+  <div class="warning" style="margin-top:10px"><strong>تنبيه:</strong> الإرجاع (فارغ/منتهي) لا يزيد رصيد المستودع؛ فقط يُخصم من أرصدة المركز ويُسجل في الرجيع.</div>
+  <div id="return-msg"></div>
+</section>
+<section id="tab-reports" class="tab card" hidden>
+  <h2>التقارير</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>كشف حركة صنف</h3>
+      <label>اختر الصنف</label><select id="log-item"></select>
+      <table class="table" id="log-table"><thead><tr><th>التاريخ</th><th>النوع</th><th>المركز</th><th>الكمية</th><th>ملاحظة</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h3>تقرير الرجيع</h3>
+      <table class="table" id="returns-table"><thead><tr><th>التاريخ</th><th>المركز</th><th>الصنف</th><th>الحالة</th><th>الكمية</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+<section id="tab-settings" class="tab card" hidden>
+  <h2>إعدادات</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>مفاتيح الاتصال</h3>
+      <p><small class="muted">انسخ <code>config.example.js</code> إلى <code>config.js</code> واملأ القيم.</small></p>
+      <table class="table"><thead><tr><th>المفتاح</th><th>القيمة الحالية</th></tr></thead><tbody id="cfg-table"></tbody></table>
+    </div>
+    <div class="card">
+      <h3>مزامنة</h3>
+      <div class="row"><button class="btn btn-primary" id="btn-refresh">تحديث البيانات الآن</button></div>
+      <div id="sync-msg" style="margin-top:8px"></div>
+    </div>
+  </div>
+</section>
+<div class="footer">© 2025 – جازان | PWA + Supabase</div>
+</main>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js'));}</script>
+</body></html>

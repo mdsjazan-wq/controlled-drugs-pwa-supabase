@@ -1,0 +1,12 @@
+{
+  "name": "إدارة الأدوية المخدرة - جازان (Supabase)",
+  "short_name": "مخدرة جازان",
+  "description": "PWA مرتبط بـ Supabase لإدارة صرف/إرجاع الأدوية المخدرة للمستودع والمراكز.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#B71C1C",
+  "icons": []
+}
